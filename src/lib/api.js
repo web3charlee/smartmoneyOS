@@ -162,18 +162,34 @@ export function getAgentCategories() {
 }
 
 // ── AI COPILOT ──────────────────────────────────────────────────────────
-// Still canned — no Anthropic API key wired yet. To go live: add a small
-// serverless function (Vercel/Netlify) that holds the key server-side and
-// forwards { prompt, portfolio } to the Anthropic API; point this function
-// at that endpoint instead of the local lookup below.
-export async function askCopilot(prompt) {
-  await delay(700);
-  const key = prompt.trim().toLowerCase();
-  const canned = AI_CANNED_RESPONSES[key];
-  return {
-    answer: canned ?? "I can help with portfolio optimization, risk, and yield questions. Try one of the suggested prompts, or ask me something like \"what's my biggest risk right now?\"",
-    recommendedAgentIds: canned ? RECOMMENDATIONS.map((r) => r.agentId) : [],
-  };
+// Real: calls the /api/copilot serverless function (see api/copilot.js),
+// which holds the Anthropic key server-side and injects the user's real
+// portfolio data as guardrail context. Falls back to a canned response if
+// the function isn't reachable — this happens under plain `npm run dev`
+// (Vercel functions don't run there; use `vercel dev` locally to test them,
+// or just test on the deployed Vercel URL) or if ANTHROPIC_API_KEY isn't
+// set yet in Vercel's project settings.
+export async function askCopilot(prompt, portfolio = null) {
+  try {
+    const res = await fetch("/api/copilot", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, portfolio }),
+    });
+    if (!res.ok) throw new Error(`Copilot function returned ${res.status}`);
+    const data = await res.json();
+    return { answer: data.answer, recommendedAgentIds: [], isLive: true };
+  } catch (err) {
+    console.warn("Live copilot call failed, falling back to canned response:", err);
+    await delay(500);
+    const key = prompt.trim().toLowerCase();
+    const canned = AI_CANNED_RESPONSES[key];
+    return {
+      answer: canned ?? "I can help with portfolio optimization, risk, and yield questions. Try one of the suggested prompts, or ask me something like \"what's my biggest risk right now?\"",
+      recommendedAgentIds: canned ? RECOMMENDATIONS.map((r) => r.agentId) : [],
+      isLive: false,
+    };
+  }
 }
 
 export async function fetchRecommendations(_walletAddress) {

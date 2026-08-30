@@ -130,7 +130,7 @@ export default function Dashboard({ wallet, sessionTxs = [] }) {
             ))}
           </div>
         </div>
-        <AICommandCenter agents={agents} />
+        <AICommandCenter agents={agents} portfolio={portfolio} />
       </div>
     </div>
   );

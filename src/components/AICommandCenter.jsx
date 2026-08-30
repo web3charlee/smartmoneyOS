@@ -4,13 +4,14 @@ import { Link } from "react-router-dom";
 import { AI_SUGGESTED_PROMPTS } from "../data/mockData";
 import { askCopilot } from "../lib/api";
 
-export default function AICommandCenter({ agents = [] }) {
+export default function AICommandCenter({ agents = [], portfolio = null }) {
   const [messages, setMessages] = useState([
     { role: "assistant", text: "I'm reading your portfolio now. Ask me what to do, or try a suggestion below." },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [recommendedIds, setRecommendedIds] = useState([]);
+  const [lastWasLive, setLastWasLive] = useState(null);
   const endRef = useRef(null);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, loading]);
@@ -21,8 +22,9 @@ export default function AICommandCenter({ agents = [] }) {
     setMessages((m) => [...m, { role: "user", text: prompt }]);
     setInput("");
     setLoading(true);
-    const res = await askCopilot(prompt);
+    const res = await askCopilot(prompt, portfolio);
     setLoading(false);
+    setLastWasLive(res.isLive);
     setRecommendedIds(res.recommendedAgentIds);
     setMessages((m) => [...m, { role: "assistant", text: res.answer }]);
   }
@@ -34,7 +36,14 @@ export default function AICommandCenter({ agents = [] }) {
       <div className="px-5 py-4 border-b border-ink-line flex items-center gap-2">
         <Icon name="sparkles" size={16} className="text-mint" />
         <h3 className="font-display font-semibold text-sm">Ask SmartMoney</h3>
-        <span className="ml-auto text-[10px] font-mono text-paper-faint uppercase tracking-wide">AI · portfolio-aware</span>
+        {lastWasLive === null ? (
+          <span className="ml-auto text-[10px] font-mono text-paper-faint uppercase tracking-wide">AI · portfolio-aware</span>
+        ) : (
+          <span className={`ml-auto flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wide ${lastWasLive ? "text-mint" : "text-paper-faint"}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${lastWasLive ? "bg-mint animate-pulse" : "bg-paper-faint"}`} />
+            {lastWasLive ? "live · Claude" : "offline fallback"}
+          </span>
+        )}
       </div>
 
       <div className="px-5 py-4 flex flex-col gap-3 max-h-80 overflow-y-auto">
