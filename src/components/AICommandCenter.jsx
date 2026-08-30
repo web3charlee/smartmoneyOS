@@ -41,7 +41,7 @@ export default function AICommandCenter({ agents = [], portfolio = null }) {
         ) : (
           <span className={`ml-auto flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wide ${lastWasLive ? "text-mint" : "text-paper-faint"}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${lastWasLive ? "bg-mint animate-pulse" : "bg-paper-faint"}`} />
-            {lastWasLive ? "live · Claude" : "offline fallback"}
+            {lastWasLive ? "live · AI" : "offline fallback"}
           </span>
         )}
       </div>
