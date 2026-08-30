@@ -1,0 +1,170 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { background: #08090B; }
+  body {
+    @apply bg-ink text-paper font-body antialiased;
+    font-feature-settings: "ss01";
+    position: relative;
+  }
+  ::selection { background: #2FD86644; color: #F3F5F4; }
+
+  /* Ambient depth — fixed radial glows + film grain. This is what separates
+     "flat dark theme" from a premium one; applied once, globally, subtly. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 900px 500px at 12% -10%, rgba(47,216,102,0.10), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 15%, rgba(61,217,235,0.06), transparent 55%),
+      radial-gradient(ellipse 800px 600px at 50% 110%, rgba(47,216,102,0.05), transparent 60%);
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.035;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  #root { position: relative; z-index: 2; }
+}
+
+@layer components {
+  .hex-chip {
+    clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  }
+
+  .card {
+    @apply border border-ink-line rounded-2xl transition-all duration-300;
+    background: linear-gradient(155deg, rgba(27,31,36,0.9), rgba(19,22,25,0.9));
+    box-shadow: 0 1px 0 0 rgba(255,255,255,0.03) inset, 0 12px 24px -16px rgba(0,0,0,0.5);
+  }
+  a.card:hover, button.card:hover {
+    @apply border-mint/40;
+    box-shadow: 0 1px 0 0 rgba(255,255,255,0.04) inset, 0 16px 40px -14px rgba(47, 216, 102, 0.22);
+    transform: translateY(-3px);
+  }
+
+  .btn-primary {
+    @apply bg-mint text-ink font-display font-semibold px-5 py-2.5 rounded-lg transition-all duration-200;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.25) inset, 0 6px 16px -6px rgba(47,216,102,0.4);
+  }
+  .btn-primary::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.6s ease;
+  }
+  .btn-primary:hover:not(:disabled)::before { transform: translateX(120%); }
+  .btn-primary:hover:not(:disabled) {
+    @apply bg-mint-glow;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.3) inset, 0 8px 26px -4px rgba(47, 216, 102, 0.5);
+    transform: translateY(-1px);
+  }
+
+  .btn-ghost {
+    @apply border border-ink-line text-paper font-display font-medium px-5 py-2.5 rounded-lg transition-all duration-200;
+    background: rgba(255,255,255,0.02);
+  }
+  .btn-ghost:hover {
+    @apply border-mint/60 text-mint;
+    background: rgba(47,216,102,0.06);
+    transform: translateY(-1px);
+  }
+
+  .label-eyebrow {
+    @apply font-mono text-[11px] tracking-[0.18em] uppercase text-paper-faint;
+  }
+  .data-num {
+    @apply font-mono tabular-nums;
+  }
+}
+
+.hex-grid-bg {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='146' viewBox='0 0 84 146'%3E%3Cpath d='M42 0 L84 24 L84 73 L42 97 L0 73 L0 24 Z' fill='none' stroke='%23191D22' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 84px 146px;
+}
+
+/* Fade-edge dividers — a section border that dissolves at both ends instead
+   of running flat edge-to-edge. Small detail, reads as considerably more
+   considered than a solid hairline. */
+.fade-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(38,43,49,0.9) 15%, rgba(38,43,49,0.9) 85%, transparent);
+}
+
+@keyframes core-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(47,216,102,0.25); transform: translate(-50%,-50%) scale(1); }
+  50% { box-shadow: 0 0 32px 8px rgba(47,216,102,0.28); transform: translate(-50%,-50%) scale(1.035); }
+}
+.core-breathe { animation: core-breathe 3.6s ease-in-out infinite; }
+
+@keyframes core-pulse-opacity {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.core-pulse { animation: core-pulse-opacity 3.6s ease-in-out infinite; transform-origin: 50px 50px; }
+
+@keyframes flow-dash {
+  to { stroke-dashoffset: -18.4; }
+}
+.flow-line { animation: flow-dash 1.8s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .core-breathe, .core-pulse, .flow-line { animation: none !important; }
+}
+
+.glow-border {
+  position: relative;
+}
+.glow-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(47,216,102,0.55), rgba(61,217,235,0) 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.text-gradient {
+  background: linear-gradient(115deg, #2FD866 10%, #7CFFA6 45%, #3DD9EB 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: reveal-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes reveal-in {
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; animation: none; }
+}
+
+@keyframes marquee-scroll {
+  to { transform: translateX(-50%); }
+}
+.marquee-track { animation: marquee-scroll 22s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}
